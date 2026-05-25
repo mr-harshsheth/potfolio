@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects | Harsh Sheth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #020817; --bg2: #0a1628; --card: #0d1f3c; --border: #1a3a5c;
+      --blue: #00b4d8; --blue-dim: #0077a8; --purple: #818cf8; --green: #10b981;
+      --text: #e2e8f0; --muted: #94a3b8; --faint: #475569;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 5%; backdrop-filter: blur(16px);
+      background: rgba(2,8,23,0.8); border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.03em; }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; position: relative; }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+    .nav-links a.active::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px; background: var(--blue); border-radius: 2px; }
+    .nav-cta { background: var(--blue); color: #020817; padding: .5rem 1.2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: .85rem; transition: opacity .2s; }
+    .nav-cta:hover { opacity: .85; }
+
+    /* PAGE HERO */
+    .page-hero {
+      padding: 8rem 5% 4rem;
+      background: linear-gradient(to bottom, var(--bg2), var(--bg));
+      border-bottom: 1px solid var(--border);
+    }
+    .section-label { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .75rem; }
+    .page-hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -0.04em; margin-bottom: 1rem; }
+    .page-hero p { color: var(--muted); max-width: 560px; line-height: 1.7; font-size: 1.05rem; }
+
+    /* FILTERS */
+    .filters {
+      display: flex; gap: .75rem; flex-wrap: wrap;
+      padding: 2rem 5% 0;
+    }
+    .filter-btn {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); padding: .45rem 1.1rem; border-radius: 6px;
+      font-size: .85rem; font-weight: 500; cursor: pointer;
+      transition: all .2s; font-family: 'Inter', sans-serif;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(0,180,216,.1); border-color: var(--blue); color: var(--blue);
+    }
+
+    /* GRID */
+    .projects-section { padding: 2.5rem 5% 5rem; }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      transition: all .3s; display: flex; flex-direction: column;
+      opacity: 0; transform: translateY(20px);
+    }
+    .project-card.visible { opacity: 1; transform: none; transition: opacity .5s, transform .5s, border-color .3s, box-shadow .3s; }
+    .project-card:hover { border-color: var(--blue); box-shadow: 0 20px 40px rgba(0,180,216,.08); transform: translateY(-4px); }
+    .project-card.hidden { display: none; }
+
+    .project-thumb {
+      height: 190px; background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; position: relative; overflow: hidden;
+    }
+    .project-thumb .gradient-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,180,216,.08), rgba(129,140,248,.08));
+    }
+    .project-category-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(2,8,23,.85); border: 1px solid var(--border);
+      color: var(--muted); padding: .25rem .75rem; border-radius: 4px;
+      font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .status-badge {
+      position: absolute; top: 12px; right: 12px;
+      padding: .25rem .75rem; border-radius: 4px;
+      font-size: .7rem; font-weight: 700; letter-spacing: .06em;
+    }
+    .status-badge.done { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3); color: var(--green); }
+    .status-badge.active { background: rgba(0,180,216,.1); border: 1px solid rgba(0,180,216,.3); color: var(--blue); }
+    .status-badge.wip { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.3); color: #fbbf24; }
+
+    .project-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+    .project-body h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .5rem; }
+    .project-body p { color: var(--muted); font-size: .87rem; line-height: 1.65; flex: 1; margin-bottom: 1.2rem; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .project-tag {
+      background: rgba(129,140,248,.1); border: 1px solid rgba(129,140,248,.2);
+      color: var(--purple); padding: .2rem .6rem; border-radius: 3px; font-size: .73rem;
+    }
+
+    .project-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem; border-top: 1px solid var(--border);
+    }
+    .project-links { display: flex; gap: 1rem; }
+    .project-link { color: var(--muted); text-decoration: none; font-size: .83rem; font-weight: 500; transition: color .2s; }
+    .project-link:hover { color: var(--blue); }
+    .project-link.primary { color: var(--blue); }
+
+    /* STATS STRIP */
+    .stats-strip {
+      background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 2rem 5%; display: flex; gap: 3rem; flex-wrap: wrap;
+    }
+    .strip-stat { }
+    .strip-num { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; color: var(--blue); }
+    .strip-label { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+
+    footer { padding: 3rem 5%; background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .footer-logo span { color: var(--blue); }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--blue); }
+    .footer-copy { color: var(--faint); font-size: .8rem; }
+
+    @media (max-width: 600px) { .nav-links, .nav-cta { display: none; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">Harsh<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html" class="active">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="current-project.html">Current Project</a></li>
+      <li><a href="lab.html">Lab</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="contact.html" class="nav-cta">Hire Me</a>
+  </nav>
+
+  <div class="page-hero">
+    <div class="section-label">Portfolio</div>
+    <h1>Projects I've Built</h1>
+    <p>A collection of robotics, automation, embedded systems, and software projects spanning academic research and real-world engineering.</p>
+  </div>
+
+  <div class="stats-strip">
+    <div class="strip-stat"><div class="strip-num">12+</div><div class="strip-label">Total Projects</div></div>
+    <div class="strip-stat"><div class="strip-num">4</div><div class="strip-label">Categories</div></div>
+    <div class="strip-stat"><div class="strip-num">3</div><div class="strip-label">In Progress</div></div>
+    <div class="strip-stat"><div class="strip-num">15+</div><div class="strip-label">Technologies Used</div></div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All Projects</button>
+    <button class="filter-btn" data-filter="robotics">Robotics</button>
+    <button class="filter-btn" data-filter="automation">Automation</button>
+    <button class="filter-btn" data-filter="software">Software</button>
+    <button class="filter-btn" data-filter="hardware">Hardware</button>
+    <button class="filter-btn" data-filter="iot">IoT</button>
+  </div>
+
+  <div class="projects-section">
+    <div class="projects-grid" id="grid">
+
+      <div class="project-card" data-category="robotics">
+        <div class="project-thumb">🤖<div class="gradient-overlay"></div><span class="project-category-badge">Robotics</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Autonomous Sorting Robot</h3>
+          <p>Conveyor-fed robotic arm that uses real-time computer vision to classify and sort objects by color, shape, and size at 95% accuracy. Processes 200+ items/hour.</p>
+          <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">OpenCV</span><span class="project-tag">Arduino Mega</span><span class="project-tag">Servo Motors</span><span class="project-tag">Conveyor</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a><a href="#" class="project-link">Demo Video</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2024</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="robotics">
+        <div class="project-thumb">🦾<div class="gradient-overlay"></div><span class="project-category-badge">Biomedical</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Smart Prosthetic Hand</h3>
+          <p>EMG-controlled prosthetic with 5 DoF, real-time signal processing, and haptic force feedback. Custom PCB, 3D-printed shell, sub-100ms response latency.</p>
+          <div class="project-tags"><span class="project-tag">C++</span><span class="project-tag">MATLAB</span><span class="project-tag">EMG Sensors</span><span class="project-tag">3D Print</span><span class="project-tag">PCB</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a><a href="#" class="project-link">Report PDF</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2024</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="robotics">
+        <div class="project-thumb">🚗<div class="gradient-overlay"></div><span class="project-category-badge">Robotics</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Autonomous Line-Following Bot</h3>
+          <p>PID-controlled line-following robot with obstacle avoidance using ultrasonic and IR sensors. Lap time optimized through parameter auto-tuning.</p>
+          <div class="project-tags"><span class="project-tag">Arduino</span><span class="project-tag">PID Control</span><span class="project-tag">IR Sensors</span><span class="project-tag">Ultrasonic</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2023</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="automation">
+        <div class="project-thumb">🏭<div class="gradient-overlay"></div><span class="project-category-badge">Automation</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Industrial IoT Dashboard</h3>
+          <p>SCADA-style dashboard for monitoring 12 industrial sensors in real time. MQTT data pipeline, InfluxDB storage, Grafana visualizations, and automated alerts.</p>
+          <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">MQTT</span><span class="project-tag">InfluxDB</span><span class="project-tag">Grafana</span><span class="project-tag">ESP32</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a><a href="#" class="project-link">Live Demo</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2023</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="hardware">
+        <div class="project-thumb">🔌<div class="gradient-overlay"></div><span class="project-category-badge">Hardware</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>3-Axis CNC Router</h3>
+          <p>Custom-built CNC router with stepper motor control, G-code parsing, and a web-based job queue. Aluminum frame, 0.1mm positioning accuracy.</p>
+          <div class="project-tags"><span class="project-tag">GRBL</span><span class="project-tag">Stepper Motors</span><span class="project-tag">G-Code</span><span class="project-tag">Arduino</span><span class="project-tag">Mechanical</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a><a href="#" class="project-link">Build Log</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2023</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="iot">
+        <div class="project-thumb">🏠<div class="gradient-overlay"></div><span class="project-category-badge">IoT</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Home Automation System</h3>
+          <p>ESP32-based home automation hub controlling lights, appliances, and environmental sensors. Voice-activated with custom wake-word detection model.</p>
+          <div class="project-tags"><span class="project-tag">ESP32</span><span class="project-tag">Node-RED</span><span class="project-tag">MQTT</span><span class="project-tag">Home Assistant</span><span class="project-tag">ML</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2023</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="software">
+        <div class="project-thumb">🧠<div class="gradient-overlay"></div><span class="project-category-badge">Software</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Gesture Recognition Interface</h3>
+          <p>Hand gesture recognition using MediaPipe + custom CNN for controlling machines without physical contact. 20-class gesture vocabulary, 97% accuracy.</p>
+          <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">MediaPipe</span><span class="project-tag">TensorFlow</span><span class="project-tag">OpenCV</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a><a href="#" class="project-link">Paper</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2024</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="hardware">
+        <div class="project-thumb">📻<div class="gradient-overlay"></div><span class="project-category-badge">Hardware</span><span class="status-badge done">✓ Done</span></div>
+        <div class="project-body">
+          <h3>Custom Flight Controller PCB</h3>
+          <p>4-layer PCB flight controller for quadcopter with IMU, barometer, GPS, and ESC signal conditioning. KiCad schematic + layout, manufactured at JLCPCB.</p>
+          <div class="project-tags"><span class="project-tag">KiCad</span><span class="project-tag">STM32</span><span class="project-tag">IMU</span><span class="project-tag">PCB Design</span><span class="project-tag">Drone</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a><a href="#" class="project-link">Gerbers</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2024</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="automation">
+        <div class="project-thumb">🦾<div class="gradient-overlay"></div><span class="project-category-badge">Automation</span><span class="status-badge wip">⚡ WIP</span></div>
+        <div class="project-body">
+          <h3>Welding Automation System</h3>
+          <p>6-DOF robotic arm programmed for automated MIG welding with seam tracking using laser triangulation. PLC-integrated safety and job management.</p>
+          <div class="project-tags"><span class="project-tag">ROS2</span><span class="project-tag">PLC</span><span class="project-tag">Laser Sensor</span><span class="project-tag">Motion Planning</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="#" class="project-link primary">GitHub →</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2025</span>
+        </div>
+      </div>
+
+      <div class="project-card" data-category="robotics">
+        <div class="project-thumb">🦿<div class="gradient-overlay"></div><span class="project-category-badge">Robotics</span><span class="status-badge active">⚡ Active</span></div>
+        <div class="project-body">
+          <h3>Exoskeleton Rehab Arm</h3>
+          <p>Force-feedback upper-limb rehabilitation exoskeleton. Real-time biomechanical modeling, adaptive resistance profiling, and patient progress tracking dashboard.</p>
+          <div class="project-tags"><span class="project-tag">ROS2</span><span class="project-tag">Python</span><span class="project-tag">SolidWorks</span><span class="project-tag">IMU</span><span class="project-tag">Force Sensors</span></div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links"><a href="current-project.html" class="project-link primary">View Progress →</a></div>
+          <span style="color:var(--muted);font-size:.78rem;">2025</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Harsh<span>.</span></div>
+    <ul class="footer-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Harsh Sheth</p>
+  </footer>
+
+  <script>
+    // Filter logic
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.project-card');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        cards.forEach(card => {
+          const match = filter === 'all' || card.dataset.category === filter;
+          card.classList.toggle('hidden', !match);
+        });
+      });
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    cards.forEach(c => observer.observe(c));
+  </script>
+</body>
+</html>

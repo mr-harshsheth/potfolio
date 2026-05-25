@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Lab | Harsh Sheth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #020817; --bg2: #0a1628; --card: #0d1f3c; --border: #1a3a5c;
+      --blue: #00b4d8; --blue-dim: #0077a8; --purple: #818cf8; --green: #10b981;
+      --text: #e2e8f0; --muted: #94a3b8; --faint: #475569; --yellow: #fbbf24;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+    code { font-family: 'JetBrains Mono', monospace; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 5%; backdrop-filter: blur(16px); background: rgba(2,8,23,0.8); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.03em; }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; position: relative; }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+    .nav-links a.active::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px; background: var(--blue); border-radius: 2px; }
+    .nav-cta { background: var(--blue); color: #020817; padding: .5rem 1.2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: .85rem; }
+
+    .section-label { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .75rem; }
+
+    /* HERO */
+    .lab-hero {
+      padding: 7rem 5% 4rem; min-height: 55vh;
+      display: flex; align-items: center;
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .lab-hero::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,180,216,.06), transparent 70%);
+      top: -200px; right: -100px;
+    }
+    .lab-hero::after {
+      content: ''; position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(129,140,248,.06), transparent 70%);
+      bottom: -100px; left: 10%;
+    }
+    .hero-text { position: relative; z-index: 1; max-width: 680px; }
+    .hero-text h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -0.04em; margin-bottom: 1rem; }
+    .hero-text h1 span { color: var(--blue); }
+    .hero-text p { color: var(--muted); line-height: 1.75; font-size: 1.05rem; max-width: 540px; }
+
+    /* OSCILLOSCOPE */
+    .osc-section { padding: 4rem 5%; }
+    .osc-title { font-size: 1.3rem; font-weight: 700; margin-bottom: .5rem; }
+    .osc-sub { color: var(--muted); font-size: .88rem; margin-bottom: 1.5rem; }
+    .osc-wrap {
+      background: #000d0a; border: 1px solid #0a3020; border-radius: 12px;
+      padding: 1.5rem; position: relative; overflow: hidden;
+    }
+    .osc-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;
+    }
+    .osc-channel { display: flex; gap: 1rem; }
+    .ch-btn {
+      font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+      padding: .3rem .8rem; border-radius: 4px; border: 1px solid;
+      cursor: pointer; transition: all .2s; background: transparent;
+    }
+    .ch-btn.ch1 { border-color: var(--blue); color: var(--blue); }
+    .ch-btn.ch1.active { background: rgba(0,180,216,.15); }
+    .ch-btn.ch2 { border-color: var(--purple); color: var(--purple); }
+    .ch-btn.ch2.active { background: rgba(129,140,248,.15); }
+    .osc-controls { display: flex; gap: .5rem; align-items: center; }
+    .osc-ctrl {
+      font-family: 'JetBrains Mono', monospace; font-size: .72rem;
+      color: var(--green); background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.2);
+      padding: .25rem .65rem; border-radius: 4px; cursor: pointer;
+    }
+    canvas#osc { width: 100%; height: 200px; display: block; }
+    .osc-footer {
+      display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap;
+    }
+    .osc-reading { }
+    .reading-label { font-family: 'JetBrains Mono', monospace; font-size: .68rem; color: var(--faint); }
+    .reading-val { font-family: 'JetBrains Mono', monospace; font-size: .85rem; color: var(--green); font-weight: 500; }
+
+    /* GEAR SHOWCASE */
+    .gear-section { padding: 2rem 5% 4rem; background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .gear-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.2rem; text-align: center; transition: all .2s;
+      opacity: 0; transform: scale(.95); transition: all .4s;
+    }
+    .gear-card.visible { opacity: 1; transform: scale(1); }
+    .gear-card:hover { border-color: var(--blue); transform: translateY(-3px) scale(1.02); }
+    .gear-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .gear-name { font-size: .88rem; font-weight: 600; margin-bottom: .2rem; }
+    .gear-desc { font-size: .75rem; color: var(--muted); }
+
+    /* NOTEBOOK */
+    .notebook-section { padding: 4rem 5%; }
+    .notebook-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .note-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.5rem; transition: all .3s; position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(20px);
+    }
+    .note-card.visible { opacity: 1; transform: none; }
+    .note-card:hover { border-color: var(--purple); transform: translateY(-3px); }
+    .note-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--purple);
+    }
+    .note-card.blue::before { background: var(--blue); }
+    .note-card.green::before { background: var(--green); }
+    .note-date { font-size: .72rem; color: var(--faint); margin-bottom: .75rem; font-family: 'JetBrains Mono', monospace; }
+    .note-title { font-size: .98rem; font-weight: 600; margin-bottom: .5rem; }
+    .note-body { font-size: .83rem; color: var(--muted); line-height: 1.65; }
+    .note-tag { display: inline-block; margin-top: .75rem; font-size: .7rem; font-weight: 600; padding: .15rem .55rem; border-radius: 3px; }
+    .note-tag.purple { background: rgba(129,140,248,.1); color: var(--purple); border: 1px solid rgba(129,140,248,.2); }
+    .note-tag.blue { background: rgba(0,180,216,.1); color: var(--blue); border: 1px solid rgba(0,180,216,.2); }
+    .note-tag.green { background: rgba(16,185,129,.1); color: var(--green); border: 1px solid rgba(16,185,129,.2); }
+
+    /* FUN FACTS */
+    .facts-section { padding: 3rem 5% 4rem; }
+    .facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.2rem; margin-top: 2rem; }
+    .fact-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.3rem; text-align: center; transition: all .2s;
+    }
+    .fact-card:hover { border-color: var(--blue); }
+    .fact-emoji { font-size: 2rem; margin-bottom: .5rem; }
+    .fact-num { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; color: var(--blue); }
+    .fact-label { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+
+    /* CODE SNIPPET */
+    .code-section { padding: 2rem 5% 4rem; }
+    .code-block {
+      background: #0d1117; border: 1px solid #1a2942; border-radius: 10px;
+      overflow: hidden; margin-top: 1.5rem;
+    }
+    .code-header { background: #1a2942; padding: .75rem 1.2rem; display: flex; align-items: center; gap: .5rem; }
+    .code-dots { display: flex; gap: .4rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; } .dot-y { background: #ffbd2e; } .dot-g { background: #28ca41; }
+    .code-title { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--faint); margin-left: .5rem; }
+    .code-body { padding: 1.5rem; overflow-x: auto; }
+    pre { font-family: 'JetBrains Mono', monospace; font-size: .82rem; line-height: 1.7; color: var(--muted); }
+    .kw { color: var(--purple); } .fn { color: var(--blue); }
+    .str { color: var(--green); } .cmt { color: var(--faint); }
+    .num { color: var(--yellow); }
+
+    footer { padding: 3rem 5%; background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .footer-logo span { color: var(--blue); }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; }
+    .footer-links a:hover { color: var(--blue); }
+    .footer-copy { color: var(--faint); font-size: .8rem; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: all .5s; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 600px) { .nav-links, .nav-cta { display: none; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">Harsh<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="current-project.html">Current Project</a></li>
+      <li><a href="lab.html" class="active">Lab</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="contact.html" class="nav-cta">Hire Me</a>
+  </nav>
+
+  <!-- HERO -->
+  <div class="lab-hero">
+    <div class="hero-text">
+      <div class="section-label">Engineer's Playground</div>
+      <h1>The <span>Lab</span></h1>
+      <p>This is where I experiment, take notes, and show off the tools I work with. A peek inside the engineering mind — oscilloscopes, build logs, and everything in between.</p>
+    </div>
+  </div>
+
+  <!-- LIVE OSCILLOSCOPE -->
+  <div class="osc-section">
+    <div class="section-label reveal">Interactive</div>
+    <div class="osc-title reveal">Live Signal Simulator</div>
+    <div class="osc-sub reveal">Interactive oscilloscope — adjust channels and watch the waveforms</div>
+    <div class="osc-wrap reveal">
+      <div class="osc-header">
+        <div class="osc-channel">
+          <button class="ch-btn ch1 active" id="ch1Btn" onclick="toggleCh(1)">CH1 — Sine</button>
+          <button class="ch-btn ch2 active" id="ch2Btn" onclick="toggleCh(2)">CH2 — Square</button>
+        </div>
+        <div class="osc-controls">
+          <button class="osc-ctrl" onclick="setMode('sine')">SINE</button>
+          <button class="osc-ctrl" onclick="setMode('square')">SQUARE</button>
+          <button class="osc-ctrl" onclick="setMode('sawtooth')">SAW</button>
+          <button class="osc-ctrl" onclick="setMode('noise')">NOISE</button>
+        </div>
+      </div>
+      <canvas id="osc"></canvas>
+      <div class="osc-footer">
+        <div class="osc-reading"><div class="reading-label">FREQ</div><div class="reading-val" id="readFreq">2.00 Hz</div></div>
+        <div class="osc-reading"><div class="reading-label">AMP</div><div class="reading-val">3.30 V</div></div>
+        <div class="osc-reading"><div class="reading-label">PERIOD</div><div class="reading-val">500 ms</div></div>
+        <div class="osc-reading"><div class="reading-label">MODE</div><div class="reading-val" id="readMode">SINE</div></div>
+        <div class="osc-reading"><div class="reading-label">SAMPLE RATE</div><div class="reading-val">44.1 kHz</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY GEAR -->
+  <div class="gear-section">
+    <div class="section-label">Workshop</div>
+    <h2 style="font-size:1.3rem;font-weight:700;">Tools & Equipment</h2>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:.3rem;">What's on my bench right now</p>
+    <div class="gear-grid">
+      <div class="gear-card"><div class="gear-icon">🔬</div><div class="gear-name">Oscilloscope</div><div class="gear-desc">Rigol DS1054Z 4CH, 50MHz</div></div>
+      <div class="gear-card"><div class="gear-icon">⚡</div><div class="gear-name">Power Supply</div><div class="gear-desc">Variable DC bench, 0-30V 5A</div></div>
+      <div class="gear-card"><div class="gear-icon">🖨️</div><div class="gear-name">3D Printer</div><div class="gear-desc">Bambu Lab A1 — PETG/PLA</div></div>
+      <div class="gear-card"><div class="gear-icon">💻</div><div class="gear-name">Dev Machine</div><div class="gear-desc">Ubuntu 22.04, ROS2 Humble</div></div>
+      <div class="gear-card"><div class="gear-icon">🔧</div><div class="gear-name">Soldering</div><div class="gear-desc">Hakko FX-888D station</div></div>
+      <div class="gear-card"><div class="gear-icon">📡</div><div class="gear-name">Logic Analyzer</div><div class="gear-desc">Saleae Logic 8, 100MHz</div></div>
+      <div class="gear-card"><div class="gear-icon">🤖</div><div class="gear-name">Robotic Arm</div><div class="gear-desc">6-DOF custom built, ROS2</div></div>
+      <div class="gear-card"><div class="gear-icon">📟</div><div class="gear-name">Multimeter</div><div class="gear-desc">Fluke 87V Industrial</div></div>
+    </div>
+  </div>
+
+  <!-- LAB NOTEBOOK -->
+  <div class="notebook-section">
+    <div class="section-label reveal">Lab Notebook</div>
+    <h2 style="font-size:1.3rem;font-weight:700;" class="reveal">Engineering Notes & Learnings</h2>
+    <div class="notebook-grid">
+      <div class="note-card blue">
+        <div class="note-date">2025-04-15</div>
+        <div class="note-title">PID Tuning — Ziegler-Nichols vs Manual</div>
+        <div class="note-body">Tried Z-N auto-tuning on the exo joint. Got massive overshoot (~40%). Switched to manual Kp increments from 0.1 — settled at Kp=1.8, Ki=0.4, Kd=0.12. Lesson: Z-N works on motors, not on compliant mechanisms.</div>
+        <span class="note-tag blue">Control Theory</span>
+      </div>
+      <div class="note-card">
+        <div class="note-date">2025-04-08</div>
+        <div class="note-title">Why I switched from I2C to SPI for sensor array</div>
+        <div class="note-body">I2C address collision with 3 identical sensors. Tried multiplexing — latency went up 4ms per channel. SPI with chip-selects brought it down to 0.8ms. Should have started with SPI.</div>
+        <span class="note-tag purple">Embedded</span>
+      </div>
+      <div class="note-card green">
+        <div class="note-date">2025-03-22</div>
+        <div class="note-title">Kalman Filter — Intuition that finally clicked</div>
+        <div class="note-body">Think of it as a weighted average between your prediction and measurement — weighted by how much you trust each. High process noise → trust measurement more. Simple once you drop the matrix notation.</div>
+        <span class="note-tag green">Signal Processing</span>
+      </div>
+      <div class="note-card">
+        <div class="note-date">2025-03-10</div>
+        <div class="note-title">FEA lesson: mesh refinement matters at stress concentrations</div>
+        <div class="note-body">Initial bracket FEA showed safe stress. After refining mesh at fillet radius — stress jumped 2.3x. The coarse mesh was averaging out the stress concentration. Always refine at geometry transitions.</div>
+        <span class="note-tag purple">Mechanical</span>
+      </div>
+      <div class="note-card blue">
+        <div class="note-date">2025-02-28</div>
+        <div class="note-title">MQTT QoS levels — when to use which</div>
+        <div class="note-body">QoS 0 for high-frequency telemetry (you expect some loss), QoS 1 for commands (at least once), QoS 2 for financial/critical state (exactly once). Most IoT sensor data = QoS 0.</div>
+        <span class="note-tag blue">IoT</span>
+      </div>
+      <div class="note-card green">
+        <div class="note-date">2025-02-14</div>
+        <div class="note-title">OpenCV contour detection trick for irregular shapes</div>
+        <div class="note-body">For convex shapes use approxPolyDP. For concave (like grippers, brackets), use convexityDefects — the defect points give you the concave regions. Combined with moments for centroid.</div>
+        <span class="note-tag green">Computer Vision</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODE SNIPPET -->
+  <div class="code-section">
+    <div class="section-label reveal">Snippet of the Week</div>
+    <h2 style="font-size:1.3rem;font-weight:700;" class="reveal">Kalman Filter — Python Implementation</h2>
+    <div class="code-block reveal">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">kalman_filter.py</span>
+      </div>
+      <div class="code-body">
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">class</span> <span class="fn">KalmanFilter1D</span>:
+    <span class="str">"""1D Kalman filter for IMU sensor fusion."""</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, process_noise=<span class="num">0.01</span>, measurement_noise=<span class="num">0.1</span>):
+        self.Q = process_noise      <span class="cmt"># Process noise covariance</span>
+        self.R = measurement_noise  <span class="cmt"># Measurement noise covariance</span>
+        self.P = <span class="num">1.0</span>               <span class="cmt"># Estimation error covariance</span>
+        self.x = <span class="num">0.0</span>               <span class="cmt"># Initial state estimate</span>
+
+    <span class="kw">def</span> <span class="fn">update</span>(self, measurement: float) -> float:
+        <span class="cmt"># --- Predict ---</span>
+        self.P += self.Q
+
+        <span class="cmt"># --- Kalman gain ---</span>
+        K = self.P / (self.P + self.R)
+
+        <span class="cmt"># --- Update state ---</span>
+        self.x += K * (measurement - self.x)
+        self.P *= (<span class="num">1</span> - K)
+
+        <span class="kw">return</span> self.x
+
+<span class="cmt"># Usage: fusing gyroscope + accelerometer angle</span>
+kf = <span class="fn">KalmanFilter1D</span>(process_noise=<span class="num">0.001</span>, measurement_noise=<span class="num">0.05</span>)
+filtered_angle = kf.<span class="fn">update</span>(raw_imu_reading)</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUN FACTS -->
+  <div class="facts-section" style="background:var(--bg2);border-top:1px solid var(--border);padding:3rem 5%;">
+    <div class="section-label reveal">By the Numbers</div>
+    <h2 style="font-size:1.3rem;font-weight:700;" class="reveal">Some Fun Stats</h2>
+    <div class="facts-grid" style="margin-top:2rem;">
+      <div class="fact-card reveal"><div class="fact-emoji">☕</div><div class="fact-num">847</div><div class="fact-label">Coffees consumed debugging</div></div>
+      <div class="fact-card reveal"><div class="fact-emoji">🔌</div><div class="fact-num">23</div><div class="fact-label">PCBs designed & manufactured</div></div>
+      <div class="fact-card reveal"><div class="fact-emoji">🖨️</div><div class="fact-num">340+</div><div class="fact-label">Hours of 3D printing</div></div>
+      <div class="fact-card reveal"><div class="fact-emoji">🔧</div><div class="fact-num">5</div><div class="fact-label">Stripped screws this month</div></div>
+      <div class="fact-card reveal"><div class="fact-emoji">📉</div><div class="fact-num">99</div><div class="fact-label">Failed prototypes before it worked</div></div>
+      <div class="fact-card reveal"><div class="fact-emoji">🐍</div><div class="fact-num">18k</div><div class="fact-label">Lines of Python written</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Harsh<span>.</span></div>
+    <ul class="footer-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Harsh Sheth</p>
+  </footer>
+
+  <script>
+    // ── Oscilloscope ──
+    const canvas = document.getElementById('osc');
+    const ctx = canvas.getContext('2d');
+    let mode = 'sine', t = 0;
+    let ch1On = true, ch2On = true;
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = 200;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function wave(t, m, offset=0) {
+      const x = (t + offset) * Math.PI * 2;
+      switch(m) {
+        case 'sine': return Math.sin(x);
+        case 'square': return Math.sign(Math.sin(x));
+        case 'sawtooth': return ((t + offset) % 1) * 2 - 1;
+        case 'noise': return (Math.random() - .5) * 2;
+        default: return Math.sin(x);
+      }
+    }
+
+    function drawOsc() {
+      const W = canvas.width, H = canvas.height;
+      ctx.fillStyle = '#000d0a';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0,80,50,.4)';
+      ctx.lineWidth = .5;
+      for (let i = 0; i < W; i += W/10) {
+        ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke();
+      }
+      for (let j = 0; j < H; j += H/4) {
+        ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.stroke();
+      }
+      // Center line
+      ctx.strokeStyle = 'rgba(0,180,100,.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+
+      const pts = 400;
+      // CH1
+      if (ch1On) {
+        ctx.beginPath(); ctx.strokeStyle = '#00b4d8'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < pts; i++) {
+          const xt = i / pts;
+          const y = wave(xt * 2 + t, mode);
+          const px = xt * W, py = H/4 + y * (H/4 - 10);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      // CH2 — offset + different freq
+      if (ch2On) {
+        ctx.beginPath(); ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < pts; i++) {
+          const xt = i / pts;
+          const y = wave(xt * 3 + t + .25, 'square');
+          const px = xt * W, py = (H*3/4) + y * (H/4 - 10);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Labels
+      if (ch1On) { ctx.fillStyle = '#00b4d8'; ctx.font = '11px JetBrains Mono, monospace'; ctx.fillText('CH1', 8, 16); }
+      if (ch2On) { ctx.fillStyle = '#818cf8'; ctx.fillText('CH2', 8, H/2 + 16); }
+
+      t += 0.005;
+      requestAnimationFrame(drawOsc);
+    }
+    drawOsc();
+
+    function toggleCh(n) {
+      if (n === 1) { ch1On = !ch1On; document.getElementById('ch1Btn').classList.toggle('active', ch1On); }
+      else { ch2On = !ch2On; document.getElementById('ch2Btn').classList.toggle('active', ch2On); }
+    }
+    function setMode(m) {
+      mode = m;
+      document.getElementById('readMode').textContent = m.toUpperCase();
+    }
+
+    // ── Scroll reveals ──
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal, .gear-card, .note-card, .fact-card').forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | Harsh Sheth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #020817; --bg2: #0a1628; --card: #0d1f3c; --border: #1a3a5c;
+      --blue: #00b4d8; --blue-dim: #0077a8; --purple: #818cf8; --green: #10b981;
+      --text: #e2e8f0; --muted: #94a3b8; --faint: #475569;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 5%; backdrop-filter: blur(16px); background: rgba(2,8,23,0.8); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.03em; }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; position: relative; }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+    .nav-links a.active::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px; background: var(--blue); border-radius: 2px; }
+    .nav-cta { background: var(--blue); color: #020817; padding: .5rem 1.2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: .85rem; }
+
+    .section-label { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .75rem; }
+
+    .page-hero { padding: 7rem 5% 4rem; background: linear-gradient(to bottom, var(--bg2), var(--bg)); border-bottom: 1px solid var(--border); }
+    .page-hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -0.04em; margin-bottom: 1rem; }
+    .page-hero p { color: var(--muted); max-width: 540px; line-height: 1.7; font-size: 1.05rem; }
+
+    .contact-layout { display: grid; grid-template-columns: 3fr 2fr; gap: 4rem; padding: 4rem 5%; }
+
+    /* FORM */
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; }
+    .form-card h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: .45rem; letter-spacing: .04em; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; background: var(--bg2); border: 1px solid var(--border);
+      color: var(--text); padding: .75rem 1rem; border-radius: 6px;
+      font-family: 'Inter', sans-serif; font-size: .9rem;
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,180,216,.1);
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--faint); }
+    .form-group textarea { resize: vertical; min-height: 130px; }
+    .form-group select option { background: var(--bg2); }
+
+    .submit-btn {
+      width: 100%; background: var(--blue); color: #020817;
+      border: none; padding: .9rem; border-radius: 6px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all .2s; margin-top: .5rem;
+    }
+    .submit-btn:hover { opacity: .88; transform: translateY(-1px); }
+    .submit-btn:active { transform: none; }
+
+    .form-note { font-size: .78rem; color: var(--faint); text-align: center; margin-top: .75rem; }
+
+    .success-msg {
+      display: none; background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3);
+      color: var(--green); padding: 1rem; border-radius: 6px; text-align: center;
+      font-size: .9rem; margin-top: 1rem;
+    }
+
+    /* SIDEBAR INFO */
+    .contact-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .info-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; }
+    .info-card h3 { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 1.2rem; }
+
+    .contact-item { display: flex; align-items: center; gap: .9rem; padding: .7rem 0; border-bottom: 1px solid var(--border); text-decoration: none; transition: all .2s; }
+    .contact-item:last-child { border-bottom: none; }
+    .contact-item:hover .contact-label { color: var(--blue); }
+    .contact-icon { width: 36px; height: 36px; background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .contact-meta { }
+    .contact-type { font-size: .72rem; color: var(--faint); }
+    .contact-label { font-size: .88rem; font-weight: 500; color: var(--text); transition: color .2s; }
+
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .social-btn {
+      background: var(--bg2); border: 1px solid var(--border); color: var(--muted);
+      padding: .75rem; border-radius: 8px; text-decoration: none;
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .83rem; font-weight: 500; transition: all .2s;
+    }
+    .social-btn:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-2px); }
+    .social-btn span { font-size: 1.1rem; }
+
+    .avail-card { background: rgba(16,185,129,.05); border: 1px solid rgba(16,185,129,.2); border-radius: 10px; padding: 1.4rem; }
+    .avail-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: .5rem; animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .avail-card h3 { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: .75rem; }
+    .avail-card p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+    .avail-types { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+    .avail-tag { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.2); color: var(--green); padding: .2rem .6rem; border-radius: 3px; font-size: .75rem; }
+
+    footer { padding: 3rem 5%; background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .footer-logo span { color: var(--blue); }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; }
+    .footer-links a:hover { color: var(--blue); }
+    .footer-copy { color: var(--faint); font-size: .8rem; }
+
+    @media (max-width: 900px) { .contact-layout { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .nav-links, .nav-cta { display: none; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">Harsh<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="current-project.html">Current Project</a></li>
+      <li><a href="lab.html">Lab</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <a href="contact.html" class="nav-cta">Hire Me</a>
+  </nav>
+
+  <div class="page-hero">
+    <div class="section-label">Get In Touch</div>
+    <h1>Let's Work Together</h1>
+    <p>Have a project that needs an engineer? Looking to collaborate? Or just want to talk about robotics? Drop me a message — I usually reply within 24 hours.</p>
+  </div>
+
+  <div class="contact-layout">
+
+    <!-- FORM -->
+    <div class="form-card">
+      <h2>Send a Message</h2>
+      <form id="contactForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" placeholder="Jane Smith" required />
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" placeholder="jane@company.com" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Company / Institution</label>
+            <input type="text" placeholder="Acme Corp (optional)" />
+          </div>
+          <div class="form-group">
+            <label>Subject *</label>
+            <select required>
+              <option value="" disabled selected>Select a topic</option>
+              <option>Internship / Job Opportunity</option>
+              <option>Project Collaboration</option>
+              <option>Research Partnership</option>
+              <option>Freelance Work</option>
+              <option>Just Saying Hi</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea placeholder="Tell me about your project or what you have in mind..." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send Message →</button>
+        <p class="form-note">Your information is never shared. I'll reply to your email directly.</p>
+        <div class="success-msg" id="successMsg">✓ Message sent! I'll get back to you within 24 hours.</div>
+      </form>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="contact-sidebar">
+
+      <div class="avail-card">
+        <h3><span class="avail-dot"></span>Currently Available</h3>
+        <p>Open to internships, research collaborations, and freelance mechatronics / robotics projects.</p>
+        <div class="avail-types">
+          <span class="avail-tag">Internship</span>
+          <span class="avail-tag">Research</span>
+          <span class="avail-tag">Freelance</span>
+          <span class="avail-tag">Part-time</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Direct Contact</h3>
+        <a href="mailto:harshsheth5603@gmail.com" class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-meta">
+            <div class="contact-type">Email</div>
+            <div class="contact-label">harshsheth5603@gmail.com</div>
+          </div>
+        </a>
+        <a href="#" class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-meta">
+            <div class="contact-type">Phone</div>
+            <div class="contact-label">+91 XXXXX XXXXX</div>
+          </div>
+        </a>
+        <a href="#" class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div class="contact-meta">
+            <div class="contact-type">Location</div>
+            <div class="contact-label">Gujarat, India</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="info-card">
+        <h3>Find Me Online</h3>
+        <div class="social-grid">
+          <a href="#" class="social-btn"><span>🐙</span> GitHub</a>
+          <a href="#" class="social-btn"><span>💼</span> LinkedIn</a>
+          <a href="#" class="social-btn"><span>🐦</span> Twitter</a>
+          <a href="#" class="social-btn"><span>📸</span> Instagram</a>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Response Time</h3>
+        <div style="display:flex;flex-direction:column;gap:.6rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;">
+            <span style="color:var(--muted);">Email</span>
+            <span style="color:var(--green);font-weight:600;">&lt; 24 hours</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;">
+            <span style="color:var(--muted);">LinkedIn DM</span>
+            <span style="color:var(--green);font-weight:600;">&lt; 48 hours</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;">
+            <span style="color:var(--muted);">Weekends</span>
+            <span style="color:var(--yellow,#fbbf24);font-weight:600;">Slower</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Harsh<span>.</span></div>
+    <ul class="footer-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Harsh Sheth</p>
+  </footer>
+
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('.submit-btn');
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Send Message →';
+        btn.disabled = false;
+        document.getElementById('successMsg').style.display = 'block';
+        this.reset();
+        setTimeout(() => { document.getElementById('successMsg').style.display = 'none'; }, 5000);
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

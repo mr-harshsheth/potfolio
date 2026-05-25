@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harsh Sheth | Mechatronics Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- MediaPipe Hand Tracking -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #020817;
+      --bg2: #0a1628;
+      --card: #0d1f3c;
+      --border: #1a3a5c;
+      --blue: #00b4d8;
+      --blue-dim: #0077a8;
+      --purple: #818cf8;
+      --green: #10b981;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --faint: #475569;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5 { font-family: 'Space Grotesk', sans-serif; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 5%;
+      backdrop-filter: blur(16px);
+      background: rgba(2,8,23,0.8);
+      border-bottom: 1px solid var(--border);
+      transition: all .3s;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--text); text-decoration: none; letter-spacing: -0.03em;
+    }
+    .nav-logo span { color: var(--blue); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: .9rem;
+      font-weight: 500; transition: color .2s; position: relative;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+    .nav-links a.active::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 2px; background: var(--blue); border-radius: 2px;
+    }
+
+    .nav-cta {
+      background: var(--blue); color: #020817;
+      padding: .5rem 1.2rem; border-radius: 6px;
+      text-decoration: none; font-weight: 600; font-size: .85rem;
+      transition: opacity .2s;
+    }
+    .nav-cta:hover { opacity: .85; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 6rem 5% 4rem;
+      position: relative; overflow: hidden;
+    }
+
+    canvas#particles {
+      position: absolute; inset: 0; z-index: 0;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(0,180,216,.1); border: 1px solid rgba(0,180,216,.3);
+      color: var(--blue); padding: .35rem .9rem; border-radius: 4px;
+      font-size: .8rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.8); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 700; letter-spacing: -0.04em;
+      line-height: 1.05; margin-bottom: 1rem;
+    }
+    .hero h1 .name { color: var(--blue); }
+
+    .hero-subtitle {
+      font-size: 1.15rem; color: var(--muted);
+      margin-bottom: .5rem; line-height: 1.6;
+    }
+
+    .typewriter-wrap {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem; font-weight: 600;
+      color: var(--purple); margin-bottom: 2rem;
+      height: 2rem;
+    }
+    .typewriter-wrap::after {
+      content: '|'; animation: blink .7s infinite; margin-left: 2px;
+    }
+    @keyframes blink { 0%,100%{ opacity:1 } 50%{ opacity:0 } }
+
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+
+    .btn-primary {
+      background: var(--blue); color: #020817;
+      padding: .75rem 1.8rem; border-radius: 6px;
+      text-decoration: none; font-weight: 700; font-size: .95rem;
+      transition: all .2s; border: 2px solid transparent;
+    }
+    .btn-primary:hover { background: transparent; color: var(--blue); border-color: var(--blue); }
+
+    .btn-secondary {
+      background: transparent; color: var(--text);
+      padding: .75rem 1.8rem; border-radius: 6px;
+      text-decoration: none; font-weight: 600; font-size: .95rem;
+      border: 2px solid var(--border); transition: all .2s;
+    }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+    .hero-stats { display: flex; gap: 2.5rem; }
+    .stat { text-align: left; }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem; font-weight: 700; color: var(--blue);
+    }
+    .stat-label { font-size: .78rem; color: var(--muted); margin-top: .1rem; }
+
+    /* hero right floating card */
+    .hero-visual {
+      position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+      z-index: 1;
+    }
+    .tech-orb {
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,180,216,.2);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      animation: spin-slow 20s linear infinite;
+    }
+    @keyframes spin-slow { to { transform: rotate(360deg); } }
+    .tech-orb::before {
+      content: ''; position: absolute; inset: 20px;
+      border-radius: 50%; border: 1px dashed rgba(129,140,248,.2);
+    }
+    .orb-icon {
+      position: absolute; width: 48px; height: 48px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      animation: counter-spin 20s linear infinite;
+    }
+    @keyframes counter-spin { to { transform: rotate(-360deg); } }
+    .orb-icon:nth-child(1) { top: -24px; left: 50%; transform: translateX(-50%) rotate(0deg); }
+    .orb-icon:nth-child(2) { top: 50%; right: -24px; transform: translateY(-50%); }
+    .orb-icon:nth-child(3) { bottom: -24px; left: 50%; transform: translateX(-50%); }
+    .orb-icon:nth-child(4) { top: 50%; left: -24px; transform: translateY(-50%); }
+    .orb-center {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue-dim), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; animation: counter-spin 20s linear infinite;
+      box-shadow: 0 0 60px rgba(0,180,216,.3);
+    }
+
+    /* ─── SECTIONS COMMON ─── */
+    section { padding: 5rem 5%; }
+
+    .section-label {
+      font-size: .78rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: .75rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 700; letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub { color: var(--muted); max-width: 540px; line-height: 1.7; margin-bottom: 3rem; }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: all .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ─── ABOUT PREVIEW ─── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+    .about-img-wrap {
+      position: relative;
+    }
+    .about-photo {
+      width: 100%; aspect-ratio: 1/1; max-width: 380px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 5rem; color: var(--faint);
+      position: relative; overflow: hidden;
+    }
+    .about-photo::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,180,216,.05), rgba(129,140,248,.05));
+    }
+    .about-corner-tag {
+      position: absolute; bottom: -1px; right: -1px;
+      background: var(--blue); color: #020817;
+      padding: .5rem 1rem; border-radius: 12px 0 12px 0;
+      font-size: .8rem; font-weight: 700;
+    }
+    .about-text h2 { margin-bottom: 1rem; }
+    .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+    .tag {
+      background: rgba(0,180,216,.1); border: 1px solid rgba(0,180,216,.2);
+      color: var(--blue); padding: .3rem .8rem; border-radius: 4px;
+      font-size: .8rem; font-weight: 500;
+    }
+
+    /* ─── PROJECTS ─── */
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      transition: all .3s; cursor: pointer; text-decoration: none;
+    }
+    .project-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,180,216,.1);
+    }
+    .project-thumb {
+      height: 180px; background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem; position: relative; overflow: hidden;
+    }
+    .project-thumb::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, var(--card));
+    }
+    .project-category {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(2,8,23,.8); border: 1px solid var(--border);
+      color: var(--muted); padding: .25rem .7rem; border-radius: 4px;
+      font-size: .72rem; font-weight: 600; z-index: 1; letter-spacing: .06em;
+    }
+    .project-body { padding: 1.5rem; }
+    .project-body h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: .5rem; color: var(--text); }
+    .project-body p { color: var(--muted); font-size: .88rem; line-height: 1.6; margin-bottom: 1rem; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .project-tag {
+      background: rgba(129,140,248,.1); border: 1px solid rgba(129,140,248,.2);
+      color: var(--purple); padding: .2rem .6rem; border-radius: 3px; font-size: .75rem;
+    }
+    .project-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .project-links { display: flex; gap: .75rem; }
+    .project-link {
+      color: var(--muted); text-decoration: none; font-size: .82rem;
+      font-weight: 500; transition: color .2s;
+    }
+    .project-link:hover { color: var(--blue); }
+
+    .view-all-wrap { text-align: center; margin-top: 2.5rem; }
+
+    /* ─── SKILLS ─── */
+    .skills-section { background: var(--bg2); }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+
+    .skill-category {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+    }
+    .skill-cat-title {
+      font-size: .75rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 1rem;
+    }
+    .skill-item { margin-bottom: .85rem; }
+    .skill-name-row { display: flex; justify-content: space-between; margin-bottom: .3rem; font-size: .85rem; }
+    .skill-pct { color: var(--muted); font-size: .78rem; }
+    .skill-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .skill-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      width: 0; transition: width 1.2s ease;
+    }
+
+    /* ─── TECH STACK ─── */
+    .tech-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 1rem; margin-top: 2rem;
+    }
+    .tech-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem .5rem;
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      transition: all .2s;
+    }
+    .tech-item:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .tech-icon { font-size: 1.8rem; }
+    .tech-name { font-size: .72rem; color: var(--muted); text-align: center; }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0,180,216,.05), rgba(129,140,248,.05));
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .cta-section h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 1rem; }
+    .cta-section p { color: var(--muted); max-width: 480px; margin: 0 auto 2rem; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 3rem 5%; background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .footer-logo span { color: var(--blue); }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--blue); }
+    .footer-copy { color: var(--faint); font-size: .8rem; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .hero-visual { display: none; }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links, .nav-cta { display: none; }
+      .hero-stats { gap: 1.5rem; }
+    }
+
+    /* ─── GESTURE CONTROL UI ─── */
+
+    /* Permission Modal */
+    .g-modal-backdrop {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(2,8,23,.92);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeIn .3s ease;
+    }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    .g-modal-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 2.5rem;
+      max-width: 460px; width: 90%; text-align: center;
+      box-shadow: 0 0 80px rgba(0,180,216,.15);
+      animation: slideUp .4s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+    .g-modal-icon {
+      font-size: 3.5rem; margin-bottom: 1rem;
+      display: inline-block; animation: wave-hand 1.5s ease-in-out infinite;
+    }
+    @keyframes wave-hand {
+      0%,100%{transform:rotate(-10deg)} 50%{transform:rotate(20deg)}
+    }
+
+    .g-modal-card h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: .6rem; letter-spacing:-.03em; }
+    .g-modal-card p { color: var(--muted); font-size: .9rem; line-height: 1.7; margin-bottom: 1.5rem; }
+
+    .g-hints { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.8rem; }
+    .g-hint {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; padding: .6rem .8rem;
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .82rem; color: var(--muted);
+    }
+    .g-hint-arrow { font-size: 1.1rem; }
+
+    .g-btn-enable {
+      width: 100%; background: var(--blue); color: #020817;
+      border: none; padding: .85rem; border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 1rem;
+      font-weight: 700; cursor: pointer; transition: all .2s; margin-bottom: .75rem;
+    }
+    .g-btn-enable:hover { opacity: .88; transform: translateY(-1px); }
+
+    .g-btn-skip {
+      background: transparent; color: var(--faint);
+      border: 1px solid var(--border); padding: .65rem;
+      border-radius: 8px; width: 100%; font-size: .88rem;
+      cursor: pointer; font-family: 'Inter', sans-serif; transition: all .2s;
+    }
+    .g-btn-skip:hover { color: var(--muted); border-color: var(--muted); }
+
+    /* Camera Overlay (floating panel) */
+    .g-panel {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      display: none; flex-direction: column;
+      animation: fadeIn .3s ease;
+      min-width: 220px;
+    }
+    .g-panel.active { display: flex; }
+    .g-panel.minimized .g-cam-body { display: none; }
+    .g-panel.minimized .g-cam-footer { display: none; }
+
+    .g-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .6rem .9rem;
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+    }
+    .g-panel-title {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .78rem; font-weight: 600; color: var(--blue);
+    }
+    .g-live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); animation: pulse 1.5s infinite;
+    }
+    .g-panel-btns { display: flex; gap: .3rem; }
+    .g-icon-btn {
+      background: transparent; border: none; color: var(--faint);
+      cursor: pointer; font-size: .9rem; padding: .15rem .3rem;
+      border-radius: 4px; transition: all .2s; line-height: 1;
+    }
+    .g-icon-btn:hover { background: rgba(255,255,255,.08); color: var(--text); }
+
+    .g-cam-body { position: relative; width: 220px; height: 165px; background: #000; }
+    .g-cam-body video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0; }
+    .g-cam-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); }
+
+    .g-cam-footer {
+      padding: .5rem .9rem; background: var(--bg2);
+      border-top: 1px solid var(--border);
+      font-size: .75rem; color: var(--muted);
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .g-status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
+    .g-status-dot.detected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+    /* Gesture Direction Indicator (center of screen) */
+    .g-indicator {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      z-index: 8000; display: flex; flex-direction: column; align-items: center; gap: .3rem;
+      pointer-events: none;
+      opacity: 0; transition: opacity .2s;
+    }
+    .g-indicator.show { opacity: 1; }
+
+    .g-dir-symbol {
+      font-size: 2rem; line-height: 1;
+      filter: drop-shadow(0 0 16px var(--blue));
+    }
+    .g-dir-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .75rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--blue);
+      background: rgba(0,180,216,.12); border: 1px solid rgba(0,180,216,.25);
+      padding: .2rem .7rem; border-radius: 4px;
+    }
+
+    /* Scroll speed bar (side of screen) */
+    .g-speed-bar {
+      position: fixed; right: .75rem; top: 50%; transform: translateY(-50%);
+      z-index: 8000; width: 4px; height: 120px;
+      background: var(--border); border-radius: 2px;
+      display: none; overflow: hidden;
+    }
+    .g-speed-bar.active { display: block; }
+    .g-speed-fill {
+      position: absolute; left: 0; right: 0; border-radius: 2px;
+      background: linear-gradient(to bottom, var(--purple), var(--blue));
+      transition: top .1s, height .1s;
+    }
+
+    /* Gesture toggle button (always visible) */
+    .g-toggle-fab {
+      position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 8500;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; cursor: pointer; transition: all .2s;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+    .g-toggle-fab:hover { border-color: var(--blue); transform: scale(1.1); }
+    .g-toggle-fab.on { background: rgba(0,180,216,.15); border-color: var(--blue); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">Harsh<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="current-project.html">Current Project</a></li>
+      <li><a href="lab.html">Lab</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="contact.html" class="nav-cta">Hire Me</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="particles"></canvas>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span>Open to Opportunities</div>
+      <h1>Hi, I'm <span class="name">Harsh Sheth</span><br/>Mechatronics Engineer</h1>
+      <p class="hero-subtitle">I build intelligent machines that bridge the physical and digital world.</p>
+      <div class="typewriter-wrap" id="typewriter"></div>
+      <div class="hero-actions">
+        <a href="projects.html" class="btn-primary">View Projects</a>
+        <a href="contact.html" class="btn-secondary">Let's Talk</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num" data-count="12">0</div>
+          <div class="stat-label">Projects Built</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-count="3">0</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-count="8">0</div>
+          <div class="stat-label">Technologies</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="tech-orb">
+        <span class="orb-icon">⚙️</span>
+        <span class="orb-icon">🤖</span>
+        <span class="orb-icon">💡</span>
+        <span class="orb-icon">📡</span>
+        <div class="orb-center">🔧</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT PREVIEW -->
+  <section id="about">
+    <div class="section-label">About Me</div>
+    <div class="about-grid">
+      <div class="about-img-wrap reveal">
+        <div class="about-photo">👤<div class="about-corner-tag">Mechatronics Eng.</div></div>
+      </div>
+      <div class="about-text reveal">
+        <h2 class="section-title">Engineer by passion, builder by nature</h2>
+        <p>I'm a Mechatronics Engineering student with a passion for designing systems that blend hardware precision with software intelligence. From PCB design to machine learning pipelines — I live at the intersection of disciplines.</p>
+        <p>Currently pursuing my B.Tech while simultaneously building real-world automation and robotics projects. I love turning complex engineering challenges into elegant, functional solutions.</p>
+        <div class="tag-list">
+          <span class="tag">Robotics</span>
+          <span class="tag">Automation</span>
+          <span class="tag">Embedded Systems</span>
+          <span class="tag">Computer Vision</span>
+          <span class="tag">IoT</span>
+          <span class="tag">PCB Design</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PROJECTS -->
+  <section id="projects" style="padding-top:2rem;">
+    <div class="section-label reveal">Featured Work</div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;">
+      <h2 class="section-title reveal" style="margin-bottom:0;">Projects I've Built</h2>
+      <a href="projects.html" class="btn-secondary reveal" style="white-space:nowrap;font-size:.85rem;">View All →</a>
+    </div>
+    <div class="projects-grid">
+      <a href="projects.html" class="project-card reveal">
+        <div class="project-thumb">🤖<span class="project-category">ROBOTICS</span></div>
+        <div class="project-body">
+          <h3>Autonomous Sorting Robot</h3>
+          <p>Conveyor-fed robotic arm that uses computer vision to sort objects by color and shape in real-time at 95% accuracy.</p>
+          <div class="project-tags">
+            <span class="project-tag">Python</span>
+            <span class="project-tag">OpenCV</span>
+            <span class="project-tag">Arduino</span>
+            <span class="project-tag">Servo</span>
+          </div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links">
+            <a href="#" class="project-link">GitHub →</a>
+            <a href="#" class="project-link">Demo →</a>
+          </div>
+          <span style="color:var(--green);font-size:.78rem;font-weight:600;">✓ Completed</span>
+        </div>
+      </a>
+
+      <a href="projects.html" class="project-card reveal">
+        <div class="project-thumb">🦾<span class="project-category">BIOMEDICAL</span></div>
+        <div class="project-body">
+          <h3>Smart Prosthetic Hand</h3>
+          <p>EMG signal-controlled prosthetic with 5 degrees of freedom, real-time signal processing, and haptic feedback.</p>
+          <div class="project-tags">
+            <span class="project-tag">C++</span>
+            <span class="project-tag">MATLAB</span>
+            <span class="project-tag">EMG</span>
+            <span class="project-tag">3D Printing</span>
+          </div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links">
+            <a href="#" class="project-link">GitHub →</a>
+            <a href="#" class="project-link">Demo →</a>
+          </div>
+          <span style="color:var(--green);font-size:.78rem;font-weight:600;">✓ Completed</span>
+        </div>
+      </a>
+
+      <a href="current-project.html" class="project-card reveal">
+        <div class="project-thumb">🦿<span class="project-category">CURRENT</span></div>
+        <div class="project-body">
+          <h3>Exoskeleton Rehab Arm</h3>
+          <p>Force-feedback exoskeleton for upper-limb rehabilitation. Real-time biomechanical modeling with adaptive resistance.</p>
+          <div class="project-tags">
+            <span class="project-tag">ROS2</span>
+            <span class="project-tag">Python</span>
+            <span class="project-tag">SolidWorks</span>
+            <span class="project-tag">IMU</span>
+          </div>
+        </div>
+        <div class="project-footer">
+          <div class="project-links">
+            <a href="current-project.html" class="project-link">View Progress →</a>
+          </div>
+          <span style="color:var(--blue);font-size:.78rem;font-weight:600;">⚡ In Progress</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="skills-section">
+    <div class="section-label reveal">Skills</div>
+    <h2 class="section-title reveal">What I work with</h2>
+    <div class="skills-grid">
+      <div class="skill-category reveal">
+        <div class="skill-cat-title">Hardware</div>
+        <div class="skill-item"><div class="skill-name-row"><span>Arduino / AVR</span><span class="skill-pct">90%</span></div><div class="skill-bar"><div class="skill-fill" data-width="90"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>Raspberry Pi</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>PCB Design (KiCad)</span><span class="skill-pct">70%</span></div><div class="skill-bar"><div class="skill-fill" data-width="70"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>FPGA (Verilog)</span><span class="skill-pct">60%</span></div><div class="skill-bar"><div class="skill-fill" data-width="60"></div></div></div>
+      </div>
+      <div class="skill-category reveal">
+        <div class="skill-cat-title">Software</div>
+        <div class="skill-item"><div class="skill-name-row"><span>Python</span><span class="skill-pct">92%</span></div><div class="skill-bar"><div class="skill-fill" data-width="92"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>C / C++</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>MATLAB / Simulink</span><span class="skill-pct">80%</span></div><div class="skill-bar"><div class="skill-fill" data-width="80"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>ROS / ROS2</span><span class="skill-pct">75%</span></div><div class="skill-bar"><div class="skill-fill" data-width="75"></div></div></div>
+      </div>
+      <div class="skill-category reveal">
+        <div class="skill-cat-title">CAD & Design</div>
+        <div class="skill-item"><div class="skill-name-row"><span>SolidWorks</span><span class="skill-pct">88%</span></div><div class="skill-bar"><div class="skill-fill" data-width="88"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>AutoCAD</span><span class="skill-pct">80%</span></div><div class="skill-bar"><div class="skill-fill" data-width="80"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>Fusion 360</span><span class="skill-pct">75%</span></div><div class="skill-bar"><div class="skill-fill" data-width="75"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>3D Printing / FDM</span><span class="skill-pct">90%</span></div><div class="skill-bar"><div class="skill-fill" data-width="90"></div></div></div>
+      </div>
+      <div class="skill-category reveal">
+        <div class="skill-cat-title">Specialization</div>
+        <div class="skill-item"><div class="skill-name-row"><span>Computer Vision</span><span class="skill-pct">78%</span></div><div class="skill-bar"><div class="skill-fill" data-width="78"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>PLC Programming</span><span class="skill-pct">72%</span></div><div class="skill-bar"><div class="skill-fill" data-width="72"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>Control Systems</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+        <div class="skill-item"><div class="skill-name-row"><span>IoT & MQTT</span><span class="skill-pct">80%</span></div><div class="skill-bar"><div class="skill-fill" data-width="80"></div></div></div>
+      </div>
+    </div>
+
+    <div class="section-label reveal" style="margin-top:3rem;">Tech Stack</div>
+    <div class="tech-grid">
+      <div class="tech-item reveal"><div class="tech-icon">🐍</div><div class="tech-name">Python</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">⚙️</div><div class="tech-name">C/C++</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🤖</div><div class="tech-name">ROS2</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">📐</div><div class="tech-name">SolidWorks</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🔬</div><div class="tech-name">MATLAB</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🟢</div><div class="tech-name">Arduino</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🍓</div><div class="tech-name">Raspberry Pi</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">👁️</div><div class="tech-name">OpenCV</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">📡</div><div class="tech-name">IoT / MQTT</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🔌</div><div class="tech-name">KiCad</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🔧</div><div class="tech-name">Fusion 360</div></div>
+      <div class="tech-item reveal"><div class="tech-icon">🧠</div><div class="tech-name">TensorFlow</div></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="section-label reveal">Let's Build Something</div>
+    <h2 class="reveal">Have a project in mind?</h2>
+    <p class="reveal">I'm always excited to work on challenging engineering problems — whether it's robotics, automation, or embedded systems.</p>
+    <div class="hero-actions" style="justify-content:center;" class="reveal">
+      <a href="contact.html" class="btn-primary">Get In Touch</a>
+      <a href="projects.html" class="btn-secondary">See All Projects</a>
+    </div>
+  </section>
+
+  <!-- modal removed — gesture starts directly on FAB click -->
+
+  <!-- ─── FLOATING CAMERA PANEL ─── -->
+  <div class="g-panel" id="gPanel">
+    <div class="g-panel-header">
+      <div class="g-panel-title">
+        <span class="g-live-dot"></span> Gesture Active
+        <span id="gCamCount" style="font-size:.65rem;color:var(--faint);margin-left:.3rem;"></span>
+      </div>
+      <div class="g-panel-btns">
+        <button class="g-icon-btn" id="gCycleCam" title="Switch camera">⟳</button>
+        <button class="g-icon-btn" id="gMinimize" title="Minimize">—</button>
+        <button class="g-icon-btn" id="gClose" title="Disable">✕</button>
+      </div>
+    </div>
+    <div class="g-cam-body">
+      <video id="gVideo" playsinline muted></video>
+      <canvas id="gCanvas"></canvas>
+    </div>
+    <div class="g-cam-footer">
+      <span class="g-status-dot" id="gDot"></span>
+      <span id="gLabel">Initializing...</span>
+    </div>
+    <div id="gSettingsHint" style="display:none;padding:.75rem 1rem;background:rgba(251,191,36,.08);border-top:1px solid rgba(251,191,36,.2);font-size:.72rem;color:#fbbf24;line-height:1.5;">
+      Laptop camera not found.<br>
+      Fix: <strong>Windows Settings → Bluetooth &amp; devices → Mobile devices</strong> → turn off <em>Use as connected camera</em>.<br>
+      <a href="#" onclick="window.open('ms-settings:camera');return false;" style="color:#fbbf24;text-decoration:underline;">Open Camera Settings →</a>
+    </div>
+  </div>
+
+  <!-- ─── GESTURE DIRECTION INDICATOR ─── -->
+  <div class="g-indicator" id="gIndicator">
+    <div class="g-dir-symbol" id="gSymbol">↓</div>
+    <div class="g-dir-label" id="gDirLabel">Scroll Down</div>
+  </div>
+
+  <!-- ─── SCROLL SPEED BAR ─── -->
+  <div class="g-speed-bar" id="gSpeedBar">
+    <div class="g-speed-fill" id="gSpeedFill"></div>
+  </div>
+
+  <!-- ─── GESTURE TOGGLE FAB ─── -->
+  <button class="g-toggle-fab" id="gFab" title="Enable gesture control">🖐️</button>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Harsh<span>.</span></div>
+    <ul class="footer-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="lab.html">Lab</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Harsh Sheth. Built with purpose.</p>
+  </footer>
+
+  <script>
+    // ── Particle canvas ──
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let W, H, dots = [];
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 60; i++) {
+      dots.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - .5) * .4,
+        vy: (Math.random() - .5) * .4,
+        r: Math.random() * 1.5 + .5
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      dots.forEach(d => {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > W) d.vx *= -1;
+        if (d.y < 0 || d.y > H) d.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,180,216,0.4)';
+        ctx.fill();
+      });
+      dots.forEach((a, i) => dots.slice(i+1).forEach(b => {
+        const dist = Math.hypot(a.x-b.x, a.y-b.y);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(0,180,216,${.15*(1-dist/120)})`;
+          ctx.lineWidth = .5; ctx.stroke();
+        }
+      }));
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // ── Typewriter ──
+    const phrases = ['Robotics Developer', 'Automation Engineer', 'Hardware Hacker', 'Embedded Systems Dev', 'Control Systems Designer'];
+    let pi = 0, ci = 0, deleting = false;
+    const tw = document.getElementById('typewriter');
+
+    function typeLoop() {
+      const phrase = phrases[pi];
+      if (!deleting) {
+        tw.textContent = phrase.slice(0, ++ci);
+        if (ci === phrase.length) { deleting = true; setTimeout(typeLoop, 1800); return; }
+      } else {
+        tw.textContent = phrase.slice(0, --ci);
+        if (ci === 0) { deleting = false; pi = (pi+1) % phrases.length; }
+      }
+      setTimeout(typeLoop, deleting ? 60 : 90);
+    }
+    typeLoop();
+
+    // ── Counter animation ──
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = +el.dataset.count;
+        let current = 0;
+        const step = target / 40;
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = Math.floor(current) + '+';
+          if (current >= target) { el.textContent = target + '+'; clearInterval(timer); }
+        }, 30);
+      });
+    }
+
+    // ── Scroll animations ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // trigger skill bars
+          e.target.querySelectorAll('.skill-fill').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+          });
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Counter fires once on hero visible
+    const heroObs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) { animateCounters(); heroObs.disconnect(); }
+    }, { threshold: .5 });
+    heroObs.observe(document.querySelector('.hero-stats'));
+
+    // ── Skill bars in viewport ──
+    const skillObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.skill-fill').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.skill-category').forEach(el => skillObs.observe(el));
+
+    // ══════════════════════════════════════════════
+    // GESTURE CONTROL SYSTEM
+    // ══════════════════════════════════════════════
+    const gCamCount = document.getElementById('gCamCount');
+    const gPanel   = document.getElementById('gPanel');
+    const gVideo   = document.getElementById('gVideo');
+    const gCanvas  = document.getElementById('gCanvas');
+    const gLabel   = document.getElementById('gLabel');
+    const gDot     = document.getElementById('gDot');
+    const gSymbol  = document.getElementById('gSymbol');
+    const gDirLabel= document.getElementById('gDirLabel');
+    const gIndicator = document.getElementById('gIndicator');
+    const gSpeedBar  = document.getElementById('gSpeedBar');
+    const gSpeedFill = document.getElementById('gSpeedFill');
+    const gFab       = document.getElementById('gFab');
+
+    let gestureActive = false;
+    let mpHands = null;
+    let mpCamera = null;
+    let lastPos = null;
+    let scrollMomentum = 0;
+    let indicatorTimer = null;
+    let navCooldown = false;
+
+    const SCROLL_POWER   = 2200;
+    const MOMENTUM_DECAY = 0.82;
+    const V_THRESHOLD    = 0.008;  // min movement to trigger vertical scroll
+    const H_THRESHOLD    = 0.015;  // min movement for horizontal swipe
+
+    // Sections for swipe navigation
+    const navSections = ['#about', '#projects', '.skills-section', '.cta-section'];
+    let navIdx = 0;
+
+    // ── FAB: click to toggle gesture control directly ──
+    gFab.addEventListener('click', () => {
+      if (gestureActive) stopGestures();
+      else startGestures();
+    });
+
+    document.getElementById('gMinimize').addEventListener('click', () => {
+      gPanel.classList.toggle('minimized');
+      document.getElementById('gMinimize').textContent = gPanel.classList.contains('minimized') ? '+' : '—';
+    });
+    document.getElementById('gClose').addEventListener('click', stopGestures);
+
+    function startGestures() {
+      gPanel.classList.add('active');
+      gSpeedBar.classList.add('active');
+      gFab.classList.add('on');
+      gFab.title = 'Disable gesture control';
+      gestureActive = true;
+      initMediaPipe();
+    }
+
+    function stopGestures() {
+      gestureActive = false;
+      // Stop all camera tracks so the camera LED turns off
+      if (gVideo.srcObject) {
+        gVideo.srcObject.getTracks().forEach(t => t.stop());
+        gVideo.srcObject = null;
+      }
+      gPanel.classList.remove('active');
+      gSpeedBar.classList.remove('active');
+      gFab.classList.remove('on');
+      gFab.title = 'Enable gesture control';
+      gLabel.textContent = 'Disabled';
+      gDot.classList.remove('detected');
+      scrollMomentum = 0;
+      lastPos = null;
+    }
+
+    // ── Camera management ──
+    let allCams = [];
+    let camIdx  = 0;
+
+    async function loadCameras() {
+      // Enumerate first (labels may be blank without prior permission — that's OK)
+      let devices = await navigator.mediaDevices.enumerateDevices();
+      allCams = devices.filter(d => d.kind === 'videoinput');
+
+      // If no devices at all, request permission then re-enumerate
+      if (allCams.length === 0 || allCams.every(c => !c.deviceId)) {
+        try {
+          const tmp = await navigator.mediaDevices.getUserMedia({ video: true });
+          tmp.getTracks().forEach(t => t.stop());
+          devices = await navigator.mediaDevices.enumerateDevices();
+          allCams = devices.filter(d => d.kind === 'videoinput');
+        } catch(e) { gLabel.textContent = 'Camera permission denied'; return; }
+      }
+
+      console.log('Cameras found:', allCams.map((c,i) => `[${i}] ${c.label || 'Camera '+(i+1)}`));
+
+      // Check saved preference (set by ⟳ cycle button)
+      const saved = localStorage.getItem('gCamDeviceId');
+      if (saved) {
+        const idx = allCams.findIndex(c => c.deviceId === saved);
+        if (idx !== -1) { camIdx = idx; return; }
+      }
+
+      camIdx = 0; // will be overridden by openBestCamera()
+    }
+
+    // Try every camera until one actually opens — skips offline Phone Link automatically
+    async function openBestCamera() {
+      if (gVideo.srcObject) {
+        gVideo.srcObject.getTracks().forEach(t => t.stop());
+        gVideo.srcObject = null;
+      }
+
+      for (let i = 0; i < allCams.length; i++) {
+        const cam = allCams[i];
+        const label = cam.label || `Camera ${i + 1}`;
+        gLabel.textContent = `Trying ${label.slice(0, 20)}...`;
+        try {
+          const constraint = cam.deviceId
+            ? { deviceId: { exact: cam.deviceId }, width: 320, height: 240 }
+            : { facingMode: 'user', width: 320, height: 240 };
+
+          const stream = await navigator.mediaDevices.getUserMedia({ video: constraint });
+          const track  = stream.getVideoTracks()[0];
+
+          // Confirm the track is actually live (not a ghost device)
+          if (!track || track.readyState !== 'live') {
+            stream.getTracks().forEach(t => t.stop());
+            console.log(`[${i}] ${label} — track not live, skipping`);
+            continue;
+          }
+
+          // This camera works!
+          camIdx = i;
+          gVideo.srcObject = stream;
+          gVideo.style.opacity = 0;
+          await gVideo.play();
+          gLabel.textContent = 'Show your hand';
+          gCamCount.textContent = `${label.slice(0, 22)} (${i+1}/${allCams.length})`;
+          console.log(`✓ Using camera [${i}]:`, label);
+          return true;
+
+        } catch(err) {
+          // Camera failed to open (e.g. Phone Link with phone offline) — try next
+          console.log(`[${i}] ${label} — failed (${err.name}), skipping`);
+        }
+      }
+
+      gLabel.textContent = 'No working camera found';
+      document.getElementById('gSettingsHint').style.display = 'block';
+      return false;
+    }
+
+    async function openCamera(idx) {
+      // Used by ⟳ cycle — opens a specific index, saves preference on success
+      if (gVideo.srcObject) {
+        gVideo.srcObject.getTracks().forEach(t => t.stop());
+        gVideo.srcObject = null;
+      }
+      const cam = allCams[idx];
+      const label = cam.label || `Camera ${idx + 1}`;
+      try {
+        const constraint = cam.deviceId
+          ? { deviceId: { exact: cam.deviceId }, width: 320, height: 240 }
+          : { facingMode: 'user', width: 320, height: 240 };
+        const stream = await navigator.mediaDevices.getUserMedia({ video: constraint });
+        gVideo.srcObject = stream;
+        gVideo.style.opacity = 0;
+        await gVideo.play();
+        gLabel.textContent = 'Show your hand';
+        gCamCount.textContent = `${label.slice(0, 22)} (${idx+1}/${allCams.length})`;
+        console.log('✓ Opened:', label);
+      } catch(err) {
+        gLabel.textContent = `❌ ${label} unavailable`;
+        console.log('Camera open failed:', err.name);
+      }
+    }
+
+    // Cycle to next camera & save preference
+    async function cycleCam() {
+      if (allCams.length <= 1) { gLabel.textContent = 'Only 1 camera found'; return; }
+      camIdx = (camIdx + 1) % allCams.length;
+      gLabel.textContent = 'Switching...';
+      await openCamera(camIdx);
+      localStorage.setItem('gCamDeviceId', allCams[camIdx].deviceId);
+      gLabel.textContent = '✓ Saved. Show your hand';
+    }
+
+    document.getElementById('gCycleCam').addEventListener('click', cycleCam);
+
+    async function initMediaPipe() {
+      gLabel.textContent = 'Loading model...';
+
+      mpHands = new Hands({
+        locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`
+      });
+      mpHands.setOptions({
+        maxNumHands: 1,
+        modelComplexity: 0,
+        minDetectionConfidence: 0.75,
+        minTrackingConfidence: 0.5
+      });
+      mpHands.onResults(onHandResults);
+
+      try {
+        await loadCameras();
+        await openBestCamera();
+
+        // Frame send loop
+        async function sendFrame() {
+          if (!gestureActive) return;
+          if (gVideo.readyState >= 2) await mpHands.send({ image: gVideo });
+          requestAnimationFrame(sendFrame);
+        }
+        sendFrame();
+
+      } catch(err) {
+        gLabel.textContent = 'Camera error — check permissions';
+        console.error('Camera init error:', err);
+      }
+
+      // Momentum scroll loop
+      (function momentumLoop() {
+        if (Math.abs(scrollMomentum) > 0.4) {
+          window.scrollBy({ top: scrollMomentum, behavior: 'instant' });
+          scrollMomentum *= MOMENTUM_DECAY;
+          updateSpeedBar(scrollMomentum);
+        } else {
+          scrollMomentum = 0;
+          updateSpeedBar(0);
+        }
+        requestAnimationFrame(momentumLoop);
+      })();
+    }
+
+    function onHandResults(results) {
+      // Draw camera feed on canvas (mirrored)
+      const W = gVideo.videoWidth  || 320;
+      const H = gVideo.videoHeight || 240;
+      gCanvas.width  = W;
+      gCanvas.height = H;
+      const ctx = gCanvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.translate(-W, 0);
+      ctx.drawImage(gVideo, 0, 0, W, H);
+      ctx.restore();
+
+      if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+        lastPos = null;
+        gDot.classList.remove('detected');
+        gLabel.textContent = 'No hand detected';
+        scrollMomentum *= 0.6;
+        hideIndicator();
+        return;
+      }
+
+      gDot.classList.add('detected');
+      const hand = results.multiHandLandmarks[0];
+
+      // Draw hand skeleton on canvas
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.translate(-W, 0);
+      drawConnectors(ctx, hand, HAND_CONNECTIONS, { color: 'rgba(0,180,216,0.5)', lineWidth: 1.5 });
+      drawLandmarks(ctx, hand, { color: '#00b4d8', fillColor: 'rgba(0,180,216,0.3)', radius: 3 });
+      ctx.restore();
+
+      const wrist    = hand[0];
+      const thumbTip = hand[4];
+      const indexTip = hand[8];
+      const middleTip= hand[12];
+
+      // Mirror x since camera is mirrored for display
+      const pos = { x: 1 - wrist.x, y: wrist.y };
+
+      // ── Detect open palm vs fist ──
+      const fingersStraight = isFingerOpen(hand, 8) && isFingerOpen(hand, 12) && isFingerOpen(hand, 16);
+
+      // ── Detect pinch ──
+      const pinchDist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
+      const isPinch   = pinchDist < 0.055;
+
+      if (isPinch) {
+        gLabel.textContent = '👌 Pinch';
+        scrollMomentum *= 0.3;
+        showIndicator('👌', 'Pinch');
+        lastPos = pos;
+        return;
+      }
+
+      // ── Calculate velocity ──
+      if (lastPos) {
+        const dx = pos.x - lastPos.x;
+        const dy = pos.y - lastPos.y;
+        const absX = Math.abs(dx), absY = Math.abs(dy);
+
+        if (absY > absX && absY > V_THRESHOLD) {
+          // Vertical — scroll
+          const force = dy * SCROLL_POWER;
+          scrollMomentum = force;
+
+          if (dy > 0) {
+            gLabel.textContent = '↓ Scrolling Down';
+            showIndicator('↓', 'Scroll Down');
+          } else {
+            gLabel.textContent = '↑ Scrolling Up';
+            showIndicator('↑', 'Scroll Up');
+          }
+
+        } else if (absX > absY && absX > H_THRESHOLD && !navCooldown) {
+          // Horizontal — section jump
+          if (dx > 0) {
+            navIdx = Math.min(navSections.length - 1, navIdx + 1);
+            gLabel.textContent = '→ Next Section';
+            showIndicator('→', 'Next Section');
+          } else {
+            navIdx = Math.max(0, navIdx - 1);
+            gLabel.textContent = '← Prev Section';
+            showIndicator('←', 'Prev Section');
+          }
+          const target = document.querySelector(navSections[navIdx]);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          navCooldown = true;
+          setTimeout(() => { navCooldown = false; }, 900);
+          scrollMomentum = 0;
+
+        } else if (absX < 0.003 && absY < 0.003) {
+          // Hand still — decelerate
+          scrollMomentum *= 0.5;
+          gLabel.textContent = '✋ Hold (still)';
+          hideIndicator();
+        } else {
+          gLabel.textContent = '✋ Tracking';
+        }
+      }
+
+      lastPos = pos;
+    }
+
+    // Check if finger tip is higher on screen than its base knuckle
+    function isFingerOpen(hand, tipIdx) {
+      const tipY  = hand[tipIdx].y;
+      const baseY = hand[tipIdx - 2].y;
+      return tipY < baseY;
+    }
+
+    // ── Indicator helpers ──
+    function showIndicator(symbol, label) {
+      gSymbol.textContent  = symbol;
+      gDirLabel.textContent = label;
+      gIndicator.classList.add('show');
+      clearTimeout(indicatorTimer);
+      indicatorTimer = setTimeout(hideIndicator, 700);
+    }
+    function hideIndicator() {
+      gIndicator.classList.remove('show');
+    }
+
+    // ── Speed bar visualizer ──
+    function updateSpeedBar(v) {
+      const norm = Math.min(Math.abs(v) / 80, 1); // normalize 0–1
+      const h = norm * 100;
+      if (v >= 0) {
+        // scrolling down — fill from top
+        gSpeedFill.style.top    = '0%';
+        gSpeedFill.style.height = h + '%';
+      } else {
+        // scrolling up — fill from bottom
+        gSpeedFill.style.top    = (100 - h) + '%';
+        gSpeedFill.style.height = h + '%';
+      }
+    }
+  </script>
+</body>
+</html>

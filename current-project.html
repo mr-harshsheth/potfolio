@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Current Project | Harsh Sheth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #020817; --bg2: #0a1628; --card: #0d1f3c; --border: #1a3a5c;
+      --blue: #00b4d8; --blue-dim: #0077a8; --purple: #818cf8; --green: #10b981;
+      --text: #e2e8f0; --muted: #94a3b8; --faint: #475569; --yellow: #fbbf24;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 5%; backdrop-filter: blur(16px); background: rgba(2,8,23,0.8); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.03em; }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; position: relative; }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+    .nav-links a.active::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px; background: var(--blue); border-radius: 2px; }
+    .nav-cta { background: var(--blue); color: #020817; padding: .5rem 1.2rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: .85rem; }
+
+    .section-label { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .75rem; }
+
+    /* HERO */
+    .project-hero {
+      padding: 7rem 5% 0;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .project-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(0,180,216,.08), transparent 60%);
+    }
+    .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; position: relative; z-index: 1; }
+    .hero-left { padding-bottom: 3rem; }
+
+    .live-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3);
+      color: var(--green); padding: .35rem .9rem; border-radius: 4px;
+      font-size: .78rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero-left h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -0.04em; margin-bottom: 1rem; line-height: 1.1; }
+    .hero-left p { color: var(--muted); line-height: 1.75; font-size: 1rem; max-width: 480px; margin-bottom: 1.5rem; }
+
+    .hero-meta { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .meta-item { }
+    .meta-label { font-size: .72rem; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
+    .meta-val { font-size: .92rem; font-weight: 600; color: var(--text); margin-top: .2rem; }
+
+    .hero-visual-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px 12px 0 0; padding: 2rem;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 1rem; position: relative; min-height: 280px; justify-content: center;
+    }
+    .hero-visual-card .main-icon { font-size: 5rem; filter: drop-shadow(0 0 30px rgba(0,180,216,.3)); }
+    .hero-visual-card p { font-size: .85rem; color: var(--muted); text-align: center; max-width: 240px; }
+
+    /* MAIN CONTENT */
+    .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; padding: 4rem 5%; align-items: start; }
+
+    /* PHASES / PROGRESS */
+    .phase-section h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 2rem; }
+    .overall-progress { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 2rem; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .progress-title { font-size: 1rem; font-weight: 600; }
+    .progress-pct { font-size: 1.5rem; font-weight: 700; color: var(--blue); font-family: 'Space Grotesk', sans-serif; }
+    .progress-bar-wrap { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--blue), var(--purple)); transition: width 1.5s ease; width: 0; }
+
+    .phases { display: flex; flex-direction: column; gap: 1rem; }
+    .phase-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.2rem 1.5rem;
+      display: flex; align-items: center; gap: 1.2rem; transition: border-color .2s;
+    }
+    .phase-item:hover { border-color: var(--blue); }
+
+    .phase-status {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: .9rem;
+      font-weight: 700;
+    }
+    .phase-status.done { background: rgba(16,185,129,.15); border: 2px solid var(--green); color: var(--green); }
+    .phase-status.active { background: rgba(0,180,216,.15); border: 2px solid var(--blue); color: var(--blue); animation: pulse-ring 2s infinite; }
+    @keyframes pulse-ring { 0%,100%{box-shadow:0 0 0 0 rgba(0,180,216,.4)} 50%{box-shadow:0 0 0 6px rgba(0,180,216,0)} }
+    .phase-status.pending { background: var(--bg2); border: 2px solid var(--border); color: var(--faint); }
+
+    .phase-info { flex: 1; }
+    .phase-name { font-weight: 600; font-size: .92rem; margin-bottom: .2rem; }
+    .phase-desc { font-size: .8rem; color: var(--muted); }
+    .phase-date { font-size: .75rem; color: var(--faint); white-space: nowrap; }
+
+    /* UPDATES LOG */
+    .updates-section { margin-top: 2.5rem; }
+    .updates-section h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .update-item {
+      display: flex; gap: 1rem; margin-bottom: 1.5rem;
+      opacity: 0; transform: translateY(15px); transition: all .4s;
+    }
+    .update-item.visible { opacity: 1; transform: none; }
+    .update-date-col { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+    .update-date { font-size: .75rem; color: var(--faint); white-space: nowrap; }
+    .update-line { width: 1px; flex: 1; background: var(--border); min-height: 20px; }
+    .update-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; flex: 1; }
+    .update-card h4 { font-size: .9rem; font-weight: 600; margin-bottom: .4rem; }
+    .update-card p { font-size: .83rem; color: var(--muted); line-height: 1.6; }
+    .update-type { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .08em; padding: .15rem .5rem; border-radius: 3px; margin-bottom: .5rem; }
+    .update-type.design { background: rgba(129,140,248,.1); color: var(--purple); border: 1px solid rgba(129,140,248,.2); }
+    .update-type.build { background: rgba(0,180,216,.1); color: var(--blue); border: 1px solid rgba(0,180,216,.2); }
+    .update-type.test { background: rgba(16,185,129,.1); color: var(--green); border: 1px solid rgba(16,185,129,.2); }
+    .update-type.fix { background: rgba(251,191,36,.1); color: var(--yellow); border: 1px solid rgba(251,191,36,.2); }
+
+    /* SIDEBAR */
+    .project-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+    .sidebar-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; opacity: 0; transform: translateY(15px); transition: all .5s; }
+    .sidebar-card.visible { opacity: 1; transform: none; }
+    .sidebar-card h3 { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 1rem; }
+
+    .spec-row { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .85rem; }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-key { color: var(--muted); }
+    .spec-val { color: var(--text); font-weight: 500; text-align: right; max-width: 55%; }
+
+    .tech-tag-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tech-tag { background: rgba(0,180,216,.08); border: 1px solid rgba(0,180,216,.15); color: var(--blue); padding: .25rem .65rem; border-radius: 4px; font-size: .75rem; }
+
+    .challenge-item { padding: .6rem 0; border-bottom: 1px solid var(--border); font-size: .84rem; color: var(--muted); display: flex; gap: .5rem; }
+    .challenge-item:last-child { border-bottom: none; }
+    .challenge-item::before { content: '⚡'; flex-shrink: 0; }
+
+    footer { padding: 3rem 5%; background: var(--bg); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .footer-logo span { color: var(--blue); }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; }
+    .footer-links a:hover { color: var(--blue); }
+    .footer-copy { color: var(--faint); font-size: .8rem; }
+
+    @media (max-width: 900px) { .hero-inner, .content-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .nav-links, .nav-cta { display: none; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">Harsh<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="current-project.html" class="active">Current Project</a></li>
+      <li><a href="lab.html">Lab</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="contact.html" class="nav-cta">Hire Me</a>
+  </nav>
+
+  <!-- HERO -->
+  <div class="project-hero">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="live-badge"><span class="live-dot"></span>Active Development</div>
+        <h1>Exoskeleton Rehabilitation Arm</h1>
+        <p>A force-feedback upper-limb exoskeleton designed for post-stroke rehabilitation. Uses real-time biomechanical modeling and adaptive resistance to guide patients through recovery exercises.</p>
+        <div class="hero-meta">
+          <div class="meta-item"><div class="meta-label">Started</div><div class="meta-val">January 2025</div></div>
+          <div class="meta-item"><div class="meta-label">Target</div><div class="meta-val">July 2025</div></div>
+          <div class="meta-item"><div class="meta-label">Status</div><div class="meta-val" style="color:var(--blue);">Phase 3 of 5</div></div>
+          <div class="meta-item"><div class="meta-label">Overall</div><div class="meta-val" style="color:var(--blue);">58% Done</div></div>
+        </div>
+      </div>
+      <div class="hero-visual-card">
+        <div class="main-icon">🦿</div>
+        <p>Real-time force feedback exoskeleton for upper-limb motor rehabilitation</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;">
+          <span style="background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.2);color:var(--blue);padding:.2rem .6rem;border-radius:3px;font-size:.72rem;">ROS2</span>
+          <span style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:var(--purple);padding:.2rem .6rem;border-radius:3px;font-size:.72rem;">SolidWorks</span>
+          <span style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(--green);padding:.2rem .6rem;border-radius:3px;font-size:.72rem;">Force Sensors</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="content-grid">
+
+    <!-- LEFT -->
+    <div>
+      <!-- PROGRESS -->
+      <div class="section-label">Build Progress</div>
+      <div class="phase-section">
+        <div class="overall-progress">
+          <div class="progress-header">
+            <span class="progress-title">Overall Completion</span>
+            <span class="progress-pct">58%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" data-width="58"></div>
+          </div>
+        </div>
+
+        <div class="phases">
+          <div class="phase-item">
+            <div class="phase-status done">✓</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 1 — Research & Requirements</div>
+              <div class="phase-desc">Literature review, clinical requirements gathering, initial biomechanical model</div>
+            </div>
+            <div class="phase-date">Jan 2025</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status done">✓</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 2 — Mechanical Design</div>
+              <div class="phase-desc">SolidWorks CAD, FEA on frame, kinematic simulation, BOM finalized</div>
+            </div>
+            <div class="phase-date">Feb 2025</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status active">⚡</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 3 — Electronics & Firmware</div>
+              <div class="phase-desc">PCB layout, motor driver integration, IMU calibration, force sensor conditioning</div>
+            </div>
+            <div class="phase-date">Mar–Apr 2025</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status pending">4</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 4 — ROS2 Integration & Control</div>
+              <div class="phase-desc">ROS2 nodes, adaptive impedance control loop, real-time trajectory planning</div>
+            </div>
+            <div class="phase-date">May 2025</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-status pending">5</div>
+            <div class="phase-info">
+              <div class="phase-name">Phase 5 — Testing & Clinical Trials</div>
+              <div class="phase-desc">User trials with physiotherapy department, safety validation, final documentation</div>
+            </div>
+            <div class="phase-date">Jun–Jul 2025</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPDATE LOG -->
+      <div class="updates-section">
+        <div class="section-label">Development Log</div>
+        <h2>Recent Updates</h2>
+
+        <div class="update-item">
+          <div class="update-date-col"><span class="update-date">Apr 18</span><div class="update-line"></div></div>
+          <div class="update-card">
+            <span class="update-type build">Build</span>
+            <h4>Motor Driver PCB v1.2 — Assembled & Tested</h4>
+            <p>Custom 4-channel brushless motor driver board assembled. All channels tested at rated load. DRV8301 current sensing calibrated — reading ±2% of actual.</p>
+          </div>
+        </div>
+
+        <div class="update-item">
+          <div class="update-date-col"><span class="update-date">Apr 12</span><div class="update-line"></div></div>
+          <div class="update-card">
+            <span class="update-type fix">Fix</span>
+            <h4>IMU Drift Issue — Resolved with Kalman Filter</h4>
+            <p>MPU6050 was showing 4°/min drift in yaw. Implemented complementary filter first, then upgraded to a full Kalman filter — now stable at &lt;0.3°/min.</p>
+          </div>
+        </div>
+
+        <div class="update-item">
+          <div class="update-date-col"><span class="update-date">Apr 5</span><div class="update-line"></div></div>
+          <div class="update-card">
+            <span class="update-type design">Design</span>
+            <h4>Exo Frame — v3 Print Complete</h4>
+            <p>3rd iteration of forearm brace printed in PETG. Revised cable routing channels, added ergonomic padding cutouts. Fit-testing with 5 subjects showed improved comfort over v2.</p>
+          </div>
+        </div>
+
+        <div class="update-item">
+          <div class="update-date-col"><span class="update-date">Mar 28</span><div class="update-line"></div></div>
+          <div class="update-card">
+            <span class="update-type test">Test</span>
+            <h4>Force Sensor Array — Calibration Complete</h4>
+            <p>6x FlexiForce sensors calibrated across full torque range. Linearity within 3% across 0–50 Nm. Multiplexer integration and I2C pipeline working at 200Hz.</p>
+          </div>
+        </div>
+
+        <div class="update-item">
+          <div class="update-date-col"><span class="update-date">Mar 15</span><div class="update-line"></div></div>
+          <div class="update-card">
+            <span class="update-type design">Design</span>
+            <h4>Biomechanical Model Validated in MATLAB</h4>
+            <p>5-segment upper limb model with inverse kinematics validated against published clinical datasets. Joint torque predictions within 8% of measured values.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="project-sidebar">
+      <div class="sidebar-card">
+        <h3>Project Specs</h3>
+        <div class="spec-row"><span class="spec-key">DoF</span><span class="spec-val">4 (shoulder + elbow)</span></div>
+        <div class="spec-row"><span class="spec-key">Max Torque</span><span class="spec-val">45 Nm (elbow)</span></div>
+        <div class="spec-row"><span class="spec-key">Control Loop</span><span class="spec-val">500 Hz</span></div>
+        <div class="spec-row"><span class="spec-key">Feedback Rate</span><span class="spec-val">200 Hz</span></div>
+        <div class="spec-row"><span class="spec-key">Frame Material</span><span class="spec-val">PETG + 6061 Aluminum</span></div>
+        <div class="spec-row"><span class="spec-key">Weight</span><span class="spec-val">1.2 kg (target)</span></div>
+        <div class="spec-row"><span class="spec-key">Processor</span><span class="spec-val">Raspberry Pi 4 + STM32</span></div>
+        <div class="spec-row"><span class="spec-key">Communication</span><span class="spec-val">ROS2 / CAN Bus</span></div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Tech Stack</h3>
+        <div class="tech-tag-list">
+          <span class="tech-tag">ROS2 Humble</span>
+          <span class="tech-tag">Python 3.11</span>
+          <span class="tech-tag">C++ (Embedded)</span>
+          <span class="tech-tag">SolidWorks</span>
+          <span class="tech-tag">MATLAB</span>
+          <span class="tech-tag">KiCad</span>
+          <span class="tech-tag">STM32</span>
+          <span class="tech-tag">Raspberry Pi 4</span>
+          <span class="tech-tag">IMU (MPU6050)</span>
+          <span class="tech-tag">FlexiForce</span>
+          <span class="tech-tag">CAN Bus</span>
+          <span class="tech-tag">PETG 3D Print</span>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Current Challenges</h3>
+        <div class="challenge-item">Achieving &lt;5ms latency on force feedback loop over CAN bus</div>
+        <div class="challenge-item">Thermal management for motor drivers under sustained load</div>
+        <div class="challenge-item">Ergonomic fit across different arm sizes and anatomical variation</div>
+        <div class="challenge-item">Battery life — target 4hr operation on 5000mAh LiPo pack</div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Links</h3>
+        <div style="display:flex;flex-direction:column;gap:.75rem;">
+          <a href="#" style="display:flex;align-items:center;gap:.6rem;color:var(--text);text-decoration:none;font-size:.87rem;padding:.7rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
+            <span>🐙</span> GitHub Repository
+          </a>
+          <a href="#" style="display:flex;align-items:center;gap:.6rem;color:var(--text);text-decoration:none;font-size:.87rem;padding:.7rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
+            <span>📄</span> Project Report (WIP)
+          </a>
+          <a href="#" style="display:flex;align-items:center;gap:.6rem;color:var(--text);text-decoration:none;font-size:.87rem;padding:.7rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
+            <span>🎥</span> Build Video Series
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Harsh<span>.</span></div>
+    <ul class="footer-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Harsh Sheth</p>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          const fill = e.target.querySelector('.progress-bar-fill');
+          if (fill) fill.style.width = fill.dataset.width + '%';
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.update-item, .sidebar-card, .overall-progress').forEach(el => observer.observe(el));
+
+    const progressObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const fill = e.target.querySelector('.progress-bar-fill');
+          if (fill) fill.style.width = fill.dataset.width + '%';
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.overall-progress').forEach(el => progressObs.observe(el));
+  </script>
+</body>
+</html>
